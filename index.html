@@ -1,0 +1,157 @@
+import React, { useState, useEffect } from 'react';
+import { Github, Linkedin, Twitter, Mail, ExternalLink, Star, GitFork } from 'lucide-react';
+
+// ==========================================
+// 🛠️ STEP 1: EDIT YOUR INFORMATION HERE
+// ==========================================
+const PORTFOLIO_DATA = {
+  name: "acidlava13",
+  role: "AI Prompter",
+  bio: "I love building clean, user-friendly applications and contributing to open source. My main focus is bridging the gap between design and engineering.",
+  githubUsername: "tkyurdanur-gif", // Change this to your actual GitHub username!
+  email: "tkyurdanur@gmail.com",
+  socials: {
+    github: "https://github.com/tkyurdanur-gif"
+  }
+};
+
+export default function App() {
+  const [repos, setRepos] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // ==========================================
+  // ⚙️ STEP 2: FETCHING GITHUB DATA
+  // ==========================================
+  useEffect(() => {
+    // This function talks to the GitHub API to get your latest public repositories
+    const fetchRepos = async () => {
+      try {
+        const response = await fetch(`https://api.github.com/users/${PORTFOLIO_DATA.githubUsername}/repos?sort=updated&per_page=4`);
+        if (response.ok) {
+          const data = await response.json();
+          setRepos(data);
+        }
+      } catch (error) {
+        console.error("Error fetching GitHub repos:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRepos();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-6 md:p-12">
+      <div className="max-w-4xl mx-auto space-y-16">
+        
+        {/* --- HERO SECTION --- */}
+        <header className="text-center space-y-6 pt-12">
+          <img 
+            src={`https://github.com/${PORTFOLIO_DATA.githubUsername}.png`} 
+            alt="Profile" 
+            className="w-32 h-32 rounded-full border-4 border-emerald-500 mx-auto shadow-lg shadow-emerald-500/20"
+          />
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-2">
+              {PORTFOLIO_DATA.name}
+            </h1>
+            <p className="text-xl text-emerald-400 font-medium">
+              {PORTFOLIO_DATA.role}
+            </p>
+          </div>
+          <p className="max-w-2xl mx-auto text-slate-400 text-lg leading-relaxed">
+            {PORTFOLIO_DATA.bio}
+          </p>
+        </header>
+
+        {/* --- SOCIAL & CONTACT FOCUS --- */}
+        <section className="bg-slate-800/50 rounded-2xl p-8 border border-slate-700 backdrop-blur-sm">
+          <h2 className="text-2xl font-bold mb-6 text-center">Let's Connect</h2>
+          <div className="flex flex-wrap justify-center gap-4">
+            <a href={`mailto:${PORTFOLIO_DATA.email}`} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl transition-all font-medium">
+              <Mail size={20} />
+              Email Me
+            </a>
+            <a href={PORTFOLIO_DATA.socials.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-6 py-3 rounded-xl transition-all font-medium">
+              <Linkedin size={20} className="text-blue-400" />
+              LinkedIn
+            </a>
+            <a href={PORTFOLIO_DATA.socials.twitter} target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-6 py-3 rounded-xl transition-all font-medium">
+              <Twitter size={20} className="text-sky-400" />
+              Twitter
+            </a>
+            <a href={PORTFOLIO_DATA.socials.github} target="_blank" rel="noreferrer" className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-6 py-3 rounded-xl transition-all font-medium">
+              <Github size={20} />
+              GitHub
+            </a>
+          </div>
+        </section>
+
+        {/* --- GITHUB CONTRIBUTIONS GRAPH --- */}
+        <section className="space-y-6">
+          <h2 className="text-2xl font-bold flex items-center gap-2">
+            <Github className="text-emerald-500" /> 
+            Contribution Graph
+          </h2>
+          <div className="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 overflow-x-auto">
+            {/* We use ghchart to generate the contribution graph dynamically! */}
+            <img 
+              src={`https://ghchart.rshah.org/10b981/${PORTFOLIO_DATA.githubUsername}`} 
+              alt={`${PORTFOLIO_DATA.githubUsername}'s Github chart`} 
+              className="min-w-[700px] w-full"
+            />
+          </div>
+        </section>
+
+        {/* --- RECENT REPOSITORIES (Synced automatically) --- */}
+        <section className="space-y-6 pb-12">
+          <h2 className="text-2xl font-bold flex items-center gap-2">
+            <GitFork className="text-emerald-500" /> 
+            Recently Updated Repositories
+          </h2>
+          
+          {loading ? (
+            <div className="text-slate-400 text-center py-8 animate-pulse">Fetching repositories...</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {repos.map((repo) => (
+                <a 
+                  key={repo.id} 
+                  href={repo.html_url} 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="bg-slate-800 p-6 rounded-2xl border border-slate-700 hover:border-emerald-500/50 hover:-translate-y-1 transition-all group"
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <h3 className="font-bold text-lg text-emerald-400 group-hover:text-emerald-300 transition-colors flex items-center gap-2">
+                      {repo.name}
+                      <ExternalLink size={16} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </h3>
+                  </div>
+                  <p className="text-slate-400 text-sm mb-6 line-clamp-2 min-h-[40px]">
+                    {repo.description || "No description provided for this repository."}
+                  </p>
+                  <div className="flex items-center justify-between text-sm text-slate-500">
+                    <div className="flex items-center gap-4">
+                      {repo.language && (
+                        <span className="flex items-center gap-1">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                          {repo.language}
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1">
+                        <Star size={14} /> {repo.stargazers_count}
+                      </span>
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+
+      </div>
+    </div>
+  );
+}
